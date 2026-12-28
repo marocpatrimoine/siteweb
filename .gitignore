@@ -1,2 +1,6 @@
 node_modules/
 .claude/
+# Secrets : ne jamais publier
+*key*.txt
+.env*
+.dev.vars

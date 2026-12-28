@@ -4,7 +4,7 @@ Site vitrine statique de Maroc Patrimoine (biens en déshérence, démarches fon
 
 ## Essentiel
 
-- Page unique : `index.html`. Pas de framework, pas de JS externe (petit script inline en bas de page).
+- Page unique : `index.html`. Pas de framework, pas de JS externe sauf Turnstile, chargé à l'approche du formulaire (petit script inline en bas de page).
 - Tailwind **3.4** compilé (pas de CDN). Après toute modification de classes dans `index.html` : `npm run build` (régénère `css/style.css`, minifié, versionné). Thème dans `tailwind.config.js` (couleurs `primary`, `primary-container`, or `#f5a623`…).
 - Déploiement : `git push` sur `main` → GitHub Pages (build "legacy", ~1 min). Vérifier : `gh api repos/marocpatrimoine/siteweb/pages/builds/latest`.
 - Compte GitHub requis : `marocpatrimoine` (admin). `ktmmarocofficiel` n'a qu'un accès en lecture → push et réglages Pages échouent (404).
@@ -29,7 +29,7 @@ Site vitrine statique de Maroc Patrimoine (biens en déshérence, démarches fon
 
 ## Formulaire
 
-FormSubmit (`action="https://formsubmit.co/<jeton>"`), captcha activé, champ piège `_honey`, redirection `_next` vers le site. Tout envoi de test arrive dans la vraie boîte mail du client : prévenir avant d'en faire un.
+Formulaire → Cloudflare Worker (`worker/index.js`, déployé à la main dans le tableau de bord Cloudflare) → Resend → boîte mail du client. Turnstile + champ piège `_honey`. Secrets dans Cloudflare uniquement : `RESEND_API_KEY`, `TURNSTILE_SECRET`, `LEAD_TO`. Si un champ change, modifier `index.html` **et** `FIELDS` dans le Worker. Ne pas publier tant que `A-REMPLACER` / `A_REMPLACER` figurent dans `index.html`. Tout envoi de test arrive dans la vraie boîte mail du client : prévenir avant d'en faire un.
 
 ## Vérification
 

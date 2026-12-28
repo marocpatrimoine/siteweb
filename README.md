@@ -21,6 +21,7 @@ Une seule page (`index.html`), en français :
 index.html          Page unique (HTML + petit script en bas de page)
 src/input.css       Source Tailwind
 css/style.css       CSS compilé — généré, ne pas modifier à la main
+worker/index.js     Relais du formulaire (Cloudflare Worker), non publié sur le site
 tailwind.config.js  Couleurs, polices, arrondis du thème
 assets/             hero.webp / hero.jpg (en-tête), og-image.jpg (partage réseaux sociaux)
 robots.txt          Autorise l'indexation, pointe vers le sitemap
@@ -45,7 +46,16 @@ La publication est automatique : chaque `git push` sur `main` met le site à jou
 
 ## Formulaire de contact
 
-Le formulaire est géré par [FormSubmit](https://formsubmit.co) : les demandes arrivent par email à l'adresse associée au jeton présent dans l'attribut `action` du formulaire. Pas de serveur, pas de base de données. Anti-spam : captcha FormSubmit + champ piège `_honey`.
+Trajet d'une demande : formulaire → **Cloudflare Worker** (`worker/index.js`) → **[Resend](https://resend.com)** → boîte mail. Pas de base de données. Anti-spam : Cloudflare Turnstile + champ piège `_honey`.
+
+Mise en service (tableau de bord Cloudflare) :
+
+1. **Turnstile** : créer un widget pour `marocpatrimoine.com`. Mettre la clé de site (publique) dans `data-sitekey` (`index.html`).
+2. **Workers** : créer un Worker et y coller le contenu de `worker/index.js`.
+3. Dans les réglages du Worker, ajouter 3 variables de type **Secret** : `RESEND_API_KEY`, `TURNSTILE_SECRET`, `LEAD_TO` (adresse de réception).
+4. Mettre l'URL du Worker dans l'attribut `action` du formulaire (`index.html`).
+
+Ne jamais écrire ces secrets dans le dépôt. Expéditeur : `leads@send.marocpatrimoine.com` (domaine vérifié dans Resend, DNS chez Heberjahiz). Le Worker ne se met pas à jour avec `git push` : recoller le fichier dans Cloudflare après modification.
 
 ## Hébergement
 

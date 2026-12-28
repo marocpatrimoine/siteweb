@@ -3,6 +3,7 @@ exclude:
   - README.md
   - CLAUDE.md
   - src/
+  - worker/
   - node_modules/
   - package.json
   - package-lock.json
